@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Türkçe Scrabble</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="login-screen">
+        <h1>Türkçe Scrabble</h1>
+        <div class="login-controls">
+            <div class="form-group">
+                <label for="playerName">Oyuncu Adı</label>
+                <input type="text" id="playerName" placeholder="Adınızı girin..." maxlength="15">
+            </div>
+            <div class="form-group" id="moveTimeHostContainer">
+                <label for="moveTime">Hamle Süresi</label>
+                <select id="moveTime">
+                    <option value="1">1 Dakika</option>
+                    <option value="2">2 Dakika</option>
+                    <option value="3" selected>3 Dakika</option>
+                    <option value="4">4 Dakika</option>
+                    <option value="5">5 Dakika</option>
+                </select>
+            </div>
+            <div class="form-group hidden" id="moveTimeGuestContainer">
+                <label>Hamle Süresi</label>
+                <div id="moveTimeGuestDisplay" class="info-line">2 Dakika</div>
+            </div>
+        </div>
+        <button id="joinButton">Oyuna Katıl</button>
+        <div id="bot-button-container" class="hidden"></div>
+        <div class="player-list-container">
+            <h2>Oyuna Katılanlar</h2>
+            <ul id="playerList"></ul>
+        </div>
+        <button id="startButton" class="hidden">Oyunu Başlat</button>
+
+        <!-- Info Butonu -->
+        <button id="rules-info-btn" class="info-btn" title="Oyun Kuralları">
+            <i class="fa-solid fa-circle-info"></i>
+        </button>
+    </div>
+
+    <!-- Oyun Kuralları Modal -->
+    <div id="rules-modal" class="modal-overlay hidden">
+        <div class="rules-modal-content">
+            <button class="rules-close-btn" onclick="document.getElementById('rules-modal').classList.add('hidden')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h2>🎲 Türkçe Scrabble Kuralları</h2>
+
+            <div class="rules-section">
+                <h3>🎯 Amaç</h3>
+                <p>Harflerinizi kullanarak tahtada geçerli Türkçe kelimeler oluşturun ve en yüksek puanı toplayın.</p>
+            </div>
+
+            <div class="rules-section">
+                <h3>🎮 Oyun Akışı</h3>
+                <ul>
+                    <li>Her oyuncu 7 harf ile başlar</li>
+                    <li>İlk kelime tahtanın ortasındaki yıldızdan (★) geçmelidir</li>
+                    <li>Sonraki kelimeler mevcut harflere bağlanmalıdır</li>
+                    <li>Torbada harf kalmayınca ve bir oyuncu tüm harflerini bitirince oyun biter</li>
+                </ul>
+            </div>
+
+            <div class="rules-section">
+                <h3>⭐ Bonus Kareler</h3>
+                <ul>
+                    <li><span class="bonus-badge dl">2H</span> Çift Harf Puanı</li>
+                    <li><span class="bonus-badge tl">3H</span> Üç Kat Harf Puanı</li>
+                    <li><span class="bonus-badge dw">2K</span> Çift Kelime Puanı</li>
+                    <li><span class="bonus-badge tw">3K</span> Üç Kat Kelime Puanı</li>
+                </ul>
+            </div>
+
+            <div class="rules-section">
+                <h3>🃏 Joker</h3>
+                <p>Joker herhangi bir harf yerine kullanılabilir. Joker harfinin puan değeri, seçilen harfin değeridir.
+                </p>
+            </div>
+
+            <div class="rules-section">
+                <h3>🔄 Harf Değiştirme</h3>
+                <p>Sıranızda harf oynamak yerine harflerinizi değiştirebilirsiniz. Bu durumda sıranız geçer.</p>
+            </div>
+
+            <div class="rules-section">
+                <h3>🏆 Oyun Sonu</h3>
+                <ul>
+                    <li>Tüm harflerini bitiren oyuncu, rakiplerin kalan harflerinin puanını alır</li>
+                    <li>Diğer oyuncuların kalan harfleri puanlarından düşülür</li>
+                    <li>En yüksek puana sahip oyuncu kazanır!</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <main id="game-screen" class="hidden">
+        <div class="top-panel">
+            <div id="players-panel"></div>
+            <div class="game-stats-and-timer">
+                <div class="game-stats">
+                    <div class="stat-item"><span>Kalan Harf:</span><span id="tile-count" class="stat-value">100</span>
+                    </div>
+                    <div class="stat-item"><span>Tur:</span><span id="turn-count" class="stat-value">1</span></div>
+                </div>
+
+                <div id="preview-box">
+                    <span id="preview-score-value">+0</span>
+                </div>
+
+                <div class="timer-container">
+                    <div class="timer-display" id="timer">02:00</div>
+                    <button id="pause-button" class="btn-pause"><i class="fa-solid fa-pause"></i></button>
+                </div>
+            </div>
+            <div class="player-rack-container">
+                <div class="rack-tiles" id="player-rack"></div>
+            </div>
+        </div>
+
+        <div class="center-panel">
+            <div class="board-container">
+                <div class="board" id="scrabble-board"></div>
+                <div id="messageAreaContainer">
+                    <div id="game-message" class="message"></div>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-panel">
+            <div class="controls controls-row-1">
+                <button id="play-word-button" class="btn btn-play-dark"><i class="fa-solid fa-paper-plane"></i>
+                    Oyna</button>
+                <button id="pass-turn-button" class="btn btn-danger"><i class="fa-solid fa-forward"></i> Pas</button>
+            </div>
+            <div class="controls controls-row-2">
+                <button id="clear-board-button" class="btn btn-secondary"><i class="fa-solid fa-eraser"></i>
+                    Temizle</button>
+                <button id="exchange-tiles-button" class="btn btn-info"><i class="fa-solid fa-retweet"></i>
+                    Değiştir</button>
+                <button id="shuffle-rack-button" class="btn btn-warning"><i class="fa-solid fa-shuffle"></i>
+                    Karıştır</button>
+            </div>
+        </div>
+    </main>
+    <div id="joker-modal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Bir Harf Seçin</h2>
+            <div id="joker-letter-selection" class="letter-grid"></div>
+        </div>
+    </div>
+    <div id="results-modal" class="modal-overlay hidden">
+        <div class="results-content">
+            <div class="pyro">
+                <div class="before"></div>
+                <div class="after"></div>
+            </div>
+            <h1>Oyun Bitti!</h1>
+            <h2>Kazanan: <span id="winner-name"></span> (<span id="winner-score"></span> Puan)</h2>
+            <div id="player-results-details"></div>
+            <button id="play-again-button">Yeni Oyun</button>
+        </div>
+    </div>
+    <audio id="applause-sound" src="applause.mp3" preload="auto"></audio>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('touchmove', function (event) {
+            if (event.touches.length > 1) return; // Çift parmak zoom'a izin ver
+            if (window.scrollY === 0 && event.touches[0].clientY > 0) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+
+</html>

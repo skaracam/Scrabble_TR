@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabble İzleyici Ekranı</title>
+    <link rel="stylesheet" href="monitor.css">
+</head>
+
+<body>
+    <div class="monitor-container">
+        <div class="monitor-left">
+            <div id="monitor-stats"></div>
+            <div id="monitor-players"></div>
+        </div>
+        <div class="monitor-center">
+            <div class="monitor-board-container">
+                <div id="monitor-board"></div>
+            </div>
+            <div id="monitor-messages" class="monitor-messages"></div>
+        </div>
+        <div class="monitor-right">
+            <div id="monitor-timer"></div>
+            <div class="dictionary-title">
+                Sözlük
+                <button id="tts-toggle" onclick="toggleTTS()" title="Seslendirme Aç/Kapat"
+                    style="margin-left: 10px; padding: 5px 10px; cursor: pointer; font-size: 14px;">🔊</button>
+            </div>
+            <div id="monitor-dictionary"></div>
+        </div>
+    </div>
+
+    <!-- Oyun Bitimi Sonuç Penceresi -->
+    <div id="monitor-results-modal" class="monitor-modal-overlay hidden">
+        <div class="monitor-results-content">
+            <div class="pyro">
+                <div class="before"></div>
+                <div class="after"></div>
+            </div>
+            <h1>Oyun Bitti!</h1>
+            <h2>Kazanan: <span id="monitor-winner-name"></span> (<span id="monitor-winner-score"></span> Puan)</h2>
+            <div id="monitor-player-results-details"></div>
+            <!-- Buton kaldırıldı - yönetim sadece host ekranında -->
+        </div>
+    </div>
+
+    <audio id="applause-sound" src="applause.mp3" preload="auto"></audio>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="monitor.js"></script>
+    <script>
+        document.addEventListener('touchmove', function (event) {
+            if (event.touches.length > 1) return; // Çift parmak zoom'a izin ver
+            if (window.scrollY === 0 && event.touches[0].clientY > 0) {
+                event.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+
+</html>
